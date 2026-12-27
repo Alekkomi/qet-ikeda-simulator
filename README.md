@@ -82,10 +82,10 @@ Quantum Hardware*, arXiv:2301.02666].
 
 ## Ссылки
 
-- K. Ikeda, "Demonstration of Quantum Energy Teleportation on Superconducting
-  Quantum Hardware", arXiv:2301.02666 (первое аппаратное демонстрация QET).
-- M. Hotta, "Quantum Energy Teleportation" (серия работ с 2008 г.) — теория.
-- Водный Ватерлоо (ЯМР): референс 2022 г. по QET в другой платформе.
+- K. Ikeda, *Demonstration of Quantum Energy Teleportation on Superconducting Quantum Hardware*, arXiv:2301.02666 — первая аппаратная демонстрация QET на сверхпроводящих кубитах.
+- M. Hotta, серия работ по теории QET с 2008 г. — обзорные ссылки даны в [2301.02666].
+- Первая ЯМР-реализация QET: эксперимент в Университете Ватерлоо, 2022 г. — точную ссылку см. в списке литературы [2301.02666].
+
 
 ## Лицензия
 
