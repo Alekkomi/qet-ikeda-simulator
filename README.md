@@ -1,4 +1,4 @@
-﻿# QET Simulator — Quantum Energy Teleportation (Ikeda / superconducting qubits)
+# QET Simulator — Quantum Energy Teleportation (Ikeda / superconducting qubits)
 # QET-симулятор — квантовая телепортация энергии (Икеда / сверхпроводящие кубиты)
 
 Минималистичный, полностью верифицированный симулятор протокола **квантовой
@@ -141,10 +141,14 @@ Details and the early cross-check against Table I: `validation_results.txt`.
 ## Ссылки / References
 
 - K. Ikeda, Demonstration of Quantum Energy Teleportation on Superconducting Quantum Hardware, arXiv:2301.02666 — первая аппаратная демонстрация QET на сверхпроводящих кубитах.
+  K. Ikeda, Demonstration of Quantum Energy Teleportation on Superconducting Quantum Hardware, arXiv:2301.02666 — the first demonstration of QET on superconducting qubits.
 - M. Hotta, серия работ по теории QET с 2008 г. — обзорные ссылки даны в [2301.02666].
-- Первая ЯМР-реализация QET: эксперимент в Университете Ватерлоо, 2022 г. — точную ссылку см. в списке литературы [2301.02666].
+  M. Hotta, a series of papers on QET theory since 2008 — review references are given in [2301.02666].
+- Первая экспериментальная демонстрация QET (ЯМР, Университет Ватерлоо, 2022): N. A. Rodríguez-Briones, H. Katiyar, E. Martín-Martínez, R. Laflamme, "Experimental Activation of Strong Local Passive States with Quantum Information", Phys. Rev. Lett. 130, 110801 (2023), arXiv:2203.16269.
+  The first experimental demonstration of QET (NMR, University of Waterloo, 2022): Rodríguez-Briones, Katiyar, Martín-Martínez, Laflamme, Phys. Rev. Lett. 130, 110801 (2023), arXiv:2203.16269.
 
-## Лицензия / License
+## License / Лицензия
 
-MIT — см. LICENSE. / MIT — see LICENSE.
+MIT — see LICENSE. / MIT — см. LICENSE.
+
 
