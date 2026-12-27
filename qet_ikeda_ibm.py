@@ -2,55 +2,85 @@
 # -*- coding: utf-8 -*-
 """
 QET (Quantum Energy Teleportation) по схеме Икеды — arXiv:2301.02666
+QET (Quantum Energy Teleportation) following K. Ikeda's scheme — arXiv:2301.02666
 "Demonstration of Quantum Energy Teleportation on Superconducting Quantum Hardware"
 
 Минимальная модель Хотты:
+Minimal Hotta model:
     H_tot = H0 + H1 + V
     Hn    = h*Zn + h^2/sqrt(h^2+k^2)          (n = 0,1)
     V     = 2*k*X0*X1 + 2*k^2/sqrt(h^2+k^2)
 Гамильтонианы локальны, константы подобраны так, что <g|H|g> = 0 (вакуум с нулевой энергией).
+The Hamiltonians are local; the constants are chosen so that <g|H|g> = 0 (zero-energy vacuum).
 
 Протокол:
+Protocol:
  1. Готовим точное основное состояние |g> = CNOT(RY(2t)⊗I)|00>,
+ 1. Prepare the exact ground state |g> = CNOT(RY(2t)⊗I)|00>,
     t = -arccos( (1/sqrt(2)) * sqrt(1 - h/sqrt(h^2+k^2)) ).
  2. Алиса измеряет X0 (P0(mu) = (1+mu*X0)/2) и ВКЛАДЫВАЕТ энергию <E0> = h^2/sqrt(h^2+k^2) >= 0.
+ 2. Alice measures X0 (P0(mu) = (1+mu*X0)/2) and INJECTS energy <E0> = h^2/sqrt(h^2+k^2) >= 0.
  3. Классический бит mu уходит Бобу.
+ 3. The classical bit mu goes to Bob.
  4. Боб применяет U1(mu) = RY(2*mu*phi),
+ 4. Bob applies the conditional rotation U1(mu) = RY(2*mu*phi),
     cos(2phi) = (h^2+2k^2)/sqrt((h^2+2k^2)^2 + h^2 k^2), sin(2phi) = hk/sqrt(...).
  5. Локальная энергия Боба <E1> = <H1 + V> СТАНОВИТСЯ ОТРИЦАТЕЛЬНОЙ.
+ 5. Bob's local energy <E1> = <H1 + V> BECOMES NEGATIVE.
     Энергия EB = -<E1> > 0 извлекается из системы.
+    Energy EB = -<E1> > 0 is extracted from the system.
 
 РЕАЛИЗАЦИЯ: двух-веточная схема (как в реальном эксперименте: Алиса шлёт бит mu,
 Боб запускает СВОЮ ветку). Каждая ветка: prep |g> -> X-измерение Алисы (mid-circuit
 measure) -> RY(2*mu*phi) на q1 -> измерение q1. Пост-селекция по биту Алисы c0
 (c0=0 <-> mu=+1). Оценщики:
+IMPLEMENTATION: two-branch scheme (as in the real experiment: Alice sends the bit mu,
+Bob starts HIS OWN branch). Each branch: prep |g> -> Alice's X-measurement (mid-circuit
+measure) -> RY(2*mu*phi) on q1 -> measurement of q1. Post-selection by Alice's bit c0
+(c0=0 <-> mu=+1). Estimators:
     <X1>_mu  : q1 в X-базисе (H перед измерением)  ->  <V>  = sum_mu P(mu)*(mu*2k*<X1>_mu + 2k^2/s)
     <Z1>_mu  : q1 в Z-базисе                        ->  <H1> = sum_mu P(mu)*(h*<Z1>_mu + h^2/s)
+    <X1>_mu  : q1 in the X basis (H before the measurement)  ->  <V>  = sum_mu P(mu)*(mu*2k*<X1>_mu + 2k^2/s)
+    <Z1>_mu  : q1 in the Z basis                            ->  <H1> = sum_mu P(mu)*(h*<Z1>_mu + h^2/s)
 Важно: X0 после декогереции живёт в КЛАССИЧЕСКОМ бите mu — его eigenvalue (mu) входит
 в оценщик аналитически, повторно мерить q0 не нужно (проверено: когерентная
 "отложенная" версия даёт неверный <V>).
+IMPORTANT: after decoherence X0 lives in the CLASSICAL bit mu — its eigenvalue (mu) enters
+the estimator analytically; there is no need to measure q0 again (verified: the coherent
+"delayed" version yields a wrong <V>).
 
 Режимы работы:
+Running modes:
   SIM (по умолчанию): локальный симулятор AerSimulator.
-  IBM: export IBM_QUANTUM_TOKEN="ваш_токен" ; python qet_ikeda_ibm.py --ibm
+  SIM (default): local AerSimulator.
+  IBM: export QISKIT_IBM_TOKEN="ваш_токен" ; python qet_ikeda_ibm.py --ibm
+  IBM: export QISKIT_IBM_TOKEN="your_token" ; python qet_ikeda_ibm.py --ibm
        Токен бесплатно: https://quantum.ibm.com -> Create account -> API token.
+       Get a token (free): https://quantum.ibm.com -> Create account -> API token.
        Открытый доступ: бесплатные 10 минут QPU в месяц, достаточно на эту задачу
+       Open access: 10 free QPU minutes per month, enough for this task
        (Икеда использовал бесплатный ibmq lima).
+       (Ikeda used the free ibmq lima).
 
 Зависимости: pip install qiskit qiskit-aer qiskit-ibm-runtime
+Dependencies: pip install qiskit qiskit-aer qiskit-ibm-runtime
 """
 
 import argparse
 import math
+import os
 import sys
 
 import numpy as np
 from qiskit import QuantumCircuit, transpile
 
 # ------------------------- параметры -------------------------
-SHOTS = 20_000
+SHOTS = 200_000  # точный Монте-Карло оценщика (вкл. пост-селекцию): худшая точка (1,0.1)
+                 # при 20k даёт 2.5sigma, P(ложный знак) ~0.6% прогонов; 200k -> 7.9sigma,
+                 # ложный знак практически исключён
 PARAMS = [(1.0, 1.0), (1.5, 1.0), (1.0, 0.5), (1.0, 0.2), (1.0, 0.1)]
-# аналитические значения Table I Икеды: (E0, H1, V, E1)
+# значения Table I статьи Икеды, округлены до 4 знаков: (E0, H1, V, E1).
+# Точные аналитические значения даёт exact_reference — именно они идут в вывод main().
 IKEDA_TABLE = {
     (1.0, 1.0): (0.7071, 0.2598, -0.3746, -0.1147),
     (1.5, 1.0): (1.2481, 0.3480, -0.4905, -0.1425),
@@ -166,7 +196,14 @@ def main():
         try:
             service = QiskitRuntimeService()  # сохранённый аккаунт
         except Exception:
-            QiskitRuntimeService.save_account(channel="ibm_quantum_platform", overwrite=True)
+            token = os.environ.get("QISKIT_IBM_TOKEN", "")
+            if not token:
+                sys.exit('Токен не найден / Token not found. '
+                         'Выполните / Run: export QISKIT_IBM_TOKEN="ваш_токен" '
+                         '(взять / get it: quantum.ibm.com -> Create account -> API token), '
+                         'или сохраните аккаунт / or save the account: '
+                         'QiskitRuntimeService.save_account(token=...)')
+            QiskitRuntimeService.save_account(channel="ibm_quantum_platform", token=token, overwrite=True)
             service = QiskitRuntimeService()
         if args.backend:
             backend = service.backend(args.backend)

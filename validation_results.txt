@@ -1,7 +1,9 @@
-# Протокол валидации (27.12.2026)
+# Протокол валидации / Validation protocol (27.12.2026)
 
 Исполнение: локальный симулятор AerSimulator, 200 000 шотов на схему.
-Скрипт: qet_ikeda_ibm.py (без флагов, т.е. SIM-режим).
+Скрипт: qet_ikeda_ibm.py (без флагов = SIM-режим).
+Execution: local AerSimulator, 200 000 shots per circuit.
+Script: qet_ikeda_ibm.py (no flags = SIM mode).
 
     (h,k)      <E0> ан    <V> изм    <V> ан   <H1> изм   <H1> ан   <E1> изм   <E1> ан
     (1,1)      0.7071    -0.3779   -0.3746    +0.2577   +0.2599    -0.1203   -0.1147
@@ -11,14 +13,49 @@
     (1,0.1)    0.9950    -0.0195   -0.0193    +0.0147   +0.0145    -0.0048   -0.0049
 
     QET ПОДТВЕРЖДЁН: <E1> < 0 во всех параметрах
+    QET CONFIRMED: <E1> < 0 in all parameter sets
 
-Замечания:
+Замечания / Notes:
+
 1. Измеренные значения согласуются с аналитикой (и с Table I Икеды) в пределах
-   статистики при 200k шотов: типичное отклонение 0.001-0.004.
+   статистики при 200k шотов: типичное отклонение 0.001–0.004.
+   The measured values agree with the analytics (and with Ikeda's Table I) within
+   statistics at 200k shots: typical deviation 0.001-0.004.
 2. Строка (1, 0.2): расхождение <E1> -0.0211 vs -0.0180 — на краю статистической
    полосы (малый сигнал при k=0.2); при 1M шотов сужается.
+   Row (1, 0.2): the deviation <E1> -0.0211 vs -0.0180 sits at the edge of the
+   statistical band (small signal at k=0.2); it narrows at 1M shots.
 3. Ранний прогон против Table I оригинальной статьи (20k шотов, 22.12.2026)
    воспроизвёл все пять строк в пределах доверительных интервалов.
+   An early run against Table I of the original paper (20k shots, 22.12.2026)
+   reproduced all five rows within confidence intervals.
 4. ВАЖНО (особенность схемы): X0 после декогереции живёт в классическом бите mu —
    eigenvalue входит в оценщик аналитически. Когерентная "отложенная" версия даёт
-   неверный <V> (проверено). Не менять схему "оптимизации" без пересчёта <V>.
+   неверный <V> (проверено: <V>_co = 0 точно, <E1>_co > 0 — телепортации нет).
+   IMPORTANT (scheme feature): after decoherence X0 lives in the classical bit mu —
+   its eigenvalue enters the estimator analytically. The coherent "delayed" version
+   yields a wrong <V> (verified: <V>_co = 0 exactly, <E1>_co > 0 — no teleportation).
+5. Статистика знака (точный Монте-Карло оценщика, 5000 прогонов, вкл. пост-селекцию;
+   var = [2k^2(1-mu_X^2) + (h^2/2)(1-mu_Z^2)]*2/N — главный фактор: исходы Z1 после
+   вращения Боба близки к детерминированным, 1-<Z1>^2 ~ 0.04):
+   (1,0.1) при 20k: 2.5sigma, ложный знак ~0.6% прогонов; при 200k: 7.9sigma.
+   Ранняя оценка "17% при 20k" (верхняя граница по худшему случанию Var=1) была
+   завышена и исправлена.
+   Sign statistics (exact estimator Monte Carlo, 5000 runs, incl. post-selection;
+   var = [2k^2(1-mu_X^2) + (h^2/2)(1-mu_Z^2)]*2/N — the dominant factor: Bob's
+   rotation makes the Z1 outcomes nearly deterministic, 1-<Z1>^2 ~ 0.04):
+   (1,0.1) at 20k: 2.5sigma, false sign ~0.6% of runs; at 200k: 7.9sigma.
+   The early estimate "17% at 20k" (a worst-case upper bound with Var=1) was an
+   overestimate and has been corrected.
+6. Повторный полный прогон 27.12 (200k, вечер): <E1> < 0 во всех пяти точках,
+   согласие с аналитикой: V: 0.0007/0.0043/0.0004/0.0004/0.0001; E1 согласуется.
+   A full re-run of 27.12 (200k, evening): <E1> < 0 in all five points, agreement
+   with analytics: V: 0.0007/0.0043/0.0004/0.0004/0.0001; E1 consistent.
+7. Независимый аудит второй ветки (27.12): перекрытие основного состояния с точной
+   диагонализацией 1.0000000000; E0 = h^2/sqrt(h^2+k^2) подтверждено аналитически;
+   угол phi из кода = численный минимум E1(phi) (скан 200k точек, 6-й знак);
+   no-signalling: E1(phi=0) = 0 с машинной точностью (<= 2e-16).
+   Independent audit by a second branch (27.12): ground-state overlap with exact
+   diagonalization 1.0000000000; E0 = h^2/sqrt(h^2+k^2) confirmed analytically;
+   the code's phi = numerical minimum of E1(phi) (200k-point scan, 6th digit);
+   no-signalling: E1(phi=0) = 0 to machine precision (<= 2e-16).
